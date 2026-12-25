@@ -85,8 +85,10 @@ jobs:
 
   deploy:
     name: Deploy selene.games
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: ok
+    # On a push the PR-only dependency review is skipped. Use the explicit
+    # gate result so that skip does not propagate through the successful gate.
+    if: ${{ !cancelled() && needs.ok.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

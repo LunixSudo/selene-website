@@ -54,7 +54,7 @@
   inset: auto 0 -1px;
   height: 66px;
   background: var(--rock);
-  mask: url("/assets/ridge.svg") repeat-x bottom / 320px 64px;
+  mask: url("/assets/ridge.svg") repeat-x left bottom;
 }
 .hero {
   position: relative;
@@ -187,7 +187,7 @@
   .intro h1 { font-size: min(18.9vw, 5.25rem); }
   .lead { font-size: 1rem; }
   .platform { margin-top: 13px; font-size: .85rem; }
-  .sky::after { height: 45px; mask-size: 216px 43px; }
+  .sky::after { height: 45px; mask-size: auto 43px; }
 }
 @media (max-width: 370px) {
   .top .lang svg { display: none; }

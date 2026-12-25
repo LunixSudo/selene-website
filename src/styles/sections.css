@@ -6,10 +6,10 @@
 .layer:not(.benefits)::before {
   content: "";
   position: absolute;
-  inset: -23px 0 auto;
-  height: 24px;
+  inset: -35px 0 auto;
+  height: 36px;
   background: var(--layer);
-  mask: url("/assets/steps.svg") repeat-x bottom / 192px 24px;
+  mask: url("/assets/steps.svg") repeat-x left bottom;
 }
 .layer p, .layer ol { color: var(--muted); line-height: 1.65; }
 .columns {
@@ -59,6 +59,8 @@
 .how code { padding: .2em .52em; background: #d3cbf112; color: var(--soft); border-radius: 4px; }
 .how p { font-size: .9rem; }
 .faq { --layer: var(--bedrock); }
+/* Start halfway along steps.svg so both edges stay distinct even at full tile width. */
+.faq.layer::before { mask-position: -2592px bottom; }
 .questions { border-top: 1px solid var(--rule); }
 details { border-bottom: 1px solid var(--rule); }
 summary {

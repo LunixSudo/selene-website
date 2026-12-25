@@ -1,0 +1,25 @@
+---
+import { channels } from "../lib/links";
+
+export function getStaticPaths() {
+  return Object.entries(channels).map(([channel, props]) => ({ params: { channel }, props }));
+}
+interface Props { title: string; url: string }
+const { title, url } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="refresh" content={`0; url=${url}`} />
+    <title>Selene on {title}</title>
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+  </head>
+  <body>
+    <p><a href={url}>Selene on {title}</a></p>
+  </body>
+</html>

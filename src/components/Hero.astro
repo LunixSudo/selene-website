@@ -1,0 +1,30 @@
+---
+import { translations, type Locale } from "../lib/i18n";
+import { source } from "../lib/links";
+import Gallery from "./Gallery.astro";
+import Icon from "./Icon.astro";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = translations[locale];
+---
+<section class="sky" aria-labelledby="name">
+  <div class="wrap hero">
+    <div class="intro">
+      <h1 id="name">Selene <span>Launcher</span>
+        <span class="moon" aria-hidden="true">
+          <img src="/assets/moon.svg" alt="" width="96" height="96" />
+        </span>
+      </h1>
+      <p class="lead">{t.lead}</p>
+      <div class="actions">
+        <a class="button gold" href="#download">
+          <Icon name="download" />
+          <span data-action data-ready={t.download}>{t.get}</span>
+        </a>
+        <a class="button" href={source}><Icon name="github" size={22} />{t.source}</a>
+      </div>
+      <p class="platform"><Icon name="monitor" size={17} />{t.platform}</p>
+    </div>
+    <Gallery locale={locale} />
+  </div>
+</section>

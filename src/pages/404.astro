@@ -1,0 +1,42 @@
+---
+import { en } from "../lib/en";
+import { ru } from "../lib/ru";
+import "../styles/global.css";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#130f33" />
+    <title>404 • Selene Launcher</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+  </head>
+  <body class="missing">
+    <main>
+      <img src="/assets/moon.svg" alt="" width="84" height="84" />
+      <h1>404</h1>
+      <p>{en.notFound}</p>
+      <p lang="ru">{ru.notFound}</p>
+      <div class="actions">
+        <a class="button gold" href="/?lang=en">{en.home}</a>
+        <a class="button" lang="ru" href="/ru/?lang=ru">{ru.home}</a>
+      </div>
+    </main>
+  </body>
+</html>
+<style>
+  .missing {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    text-align: center;
+    padding: 2rem 1rem;
+    background: url("/assets/stars.svg"), linear-gradient(var(--night), var(--dusk));
+  }
+  main { display: grid; justify-items: center; }
+  h1 { margin-block: 10px 24px; font: 700 7rem/1 var(--pixel); }
+  p { color: var(--soft); font-size: 1.24rem; }
+  .actions { justify-content: center; margin-top: 30px; }
+</style>

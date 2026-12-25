@@ -1,0 +1,195 @@
+/* The original night sky continues behind the navigation. */
+.top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.2rem, 3vw, 3rem);
+  min-height: 94px;
+  padding-block: 18px;
+}
+.top nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  margin-left: auto;
+}
+.top nav a, .lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: var(--soft);
+  font-weight: 520;
+  font-size: 1rem;
+  text-decoration: none;
+}
+.top nav a:hover, .lang:hover { color: var(--moon); }
+.lang {
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: .92rem;
+}
+.lang:hover { border-color: #ffe59177; }
+.top .key { display: none; }
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--night), var(--dusk));
+}
+.sky::before, .starry::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -94px 0 0;
+  pointer-events: none;
+  background: url("/assets/stars.svg") center top repeat;
+}
+.sky::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 -1px;
+  height: 66px;
+  background: var(--rock);
+  mask: url("/assets/ridge.svg") repeat-x bottom / 320px 64px;
+}
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .79fr) minmax(0, 1.21fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 66px);
+  padding-block: clamp(68px, 6vw, 112px) clamp(120px, 10vw, 168px);
+}
+.intro {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 20px;
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: -15% -3% -9% -8%;
+  z-index: -1;
+  background: linear-gradient(var(--night), #221951);
+  mask: radial-gradient(ellipse, black 44%, transparent 76%);
+  pointer-events: none;
+}
+.intro h1 {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  font: 700 clamp(4.5rem, 7.6vw, 7rem)/.87 var(--pixel);
+  letter-spacing: -.01em;
+  text-shadow: 0 .047em 0 #8361d559;
+}
+.intro h1 > span:first-child {
+  display: block;
+  margin-top: .2em;
+  color: #c8baef;
+  font-size: .51em;
+  font-weight: 520;
+  letter-spacing: -.005em;
+  text-shadow: none;
+}
+.moon {
+  position: absolute;
+  left: 107%;
+  top: -.27em;
+  width: .84em;
+}
+.moon img {
+  width: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 26px rgb(255 210 111 / 40%));
+}
+.moon::before, .moon::after {
+  content: "";
+  position: absolute;
+  width: .13em;
+  aspect-ratio: 1;
+  top: 3%;
+  left: 89%;
+  background: #ffe9a7;
+  clip-path: polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
+  animation: glimmer 5s ease-in-out infinite;
+}
+.moon::after { top: 36%; left: 69%; width: .08em; animation-delay: -2.7s; }
+@keyframes glimmer {
+  0%, 28%, 100% { opacity: .8; }
+  64% { opacity: .2; }
+}
+.lead {
+  max-width: 37ch;
+  margin-block: 28px 30px;
+  font-size: clamp(1.05rem, 1.41vw, 1.26rem);
+  color: var(--soft);
+  line-height: 1.54;
+  text-wrap: balance;
+}
+.platform {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 19px;
+  color: var(--muted);
+  font-size: .92rem;
+}
+@media (max-width: 1110px) and (min-width: 861px) {
+  .hero { grid-template-columns: 39% minmax(0, 1fr); gap: 3.5%; }
+  .intro .actions { gap: 9px; }
+  .intro .button { font-size: .91rem; padding-inline: 13px; }
+  .intro h1 { font-size: 7.6vw; }
+  .lead { font-size: 1rem; }
+}
+@media (max-width: 860px) {
+  .top { min-height: 80px; gap: 14px; flex-wrap: wrap; }
+  .lang { margin-left: auto; }
+  .top .key { display: inline-flex; order: 2; border: 1px solid var(--rule); }
+  .key[aria-expanded="false"] svg + svg, .key[aria-expanded="true"] svg:first-child { display: none; }
+  .top nav {
+    width: 100%;
+    order: 3;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 20px;
+  }
+  .top.interactive nav {
+    position: absolute;
+    top: calc(100% - 5px);
+    right: 0;
+    width: min(100%, 22rem);
+    display: none;
+    padding: 8px;
+    background: #221c46;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    box-shadow: 0 22px 40px #08032069;
+  }
+  .top.interactive.open nav { display: grid; justify-content: stretch; }
+  .top.interactive nav a { min-height: 48px; padding-inline: 14px; }
+  .top.interactive nav a:hover { background: #ffffff08; border-radius: 6px; }
+  .hero { grid-template-columns: 100%; gap: 46px; padding-block: 54px 106px; }
+  .intro { padding: 0; text-align: center; }
+  .intro h1 { margin-inline: auto; font-size: clamp(4rem, 12vw, 6.3rem); }
+  .moon { width: .7em; left: 103%; top: -.36em; }
+  .lead { margin: 22px auto 24px; max-width: 42ch; }
+  .hero .actions, .platform { justify-content: center; }
+  .gallery { margin-inline: auto; width: min(100%, 700px); }
+}
+@media (max-width: 540px) {
+  .top { gap: 8px; padding-block: 12px; min-height: 68px; }
+  .top .lang { padding-inline: 10px; font-size: .84rem; }
+  .hero { padding-block: 48px 80px; gap: 34px; }
+  .intro h1 { font-size: min(18.9vw, 5.25rem); }
+  .lead { font-size: 1rem; }
+  .platform { margin-top: 13px; font-size: .85rem; }
+  .sky::after { height: 45px; mask-size: 216px 43px; }
+}
+@media (max-width: 370px) {
+  .top .lang svg { display: none; }
+  .top .brand { gap: 3px; font-size: 1.4rem; }
+}

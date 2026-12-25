@@ -1,0 +1,56 @@
+---
+import { translations, type Locale } from "../lib/i18n";
+import { builds, releases } from "../lib/links";
+import type { FileKind } from "../lib/releases";
+import Icon from "./Icon.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = translations[locale];
+const platforms = [
+  { title: t.windows, icon: "windows", files: [["setup", `${t.installer} .exe`], ["portable", `${t.portable} .zip`]] },
+  { title: t.linux, icon: "monitor", files: [["appimage", "AppImage"], ["deb", "Debian .deb"]] },
+] as const satisfies readonly {
+  title: string; icon: "windows" | "monitor"; files: readonly (readonly [FileKind, string])[];
+}[];
+---
+<section id="download" class="layer download" aria-labelledby="download-title">
+  <div class="wrap inner columns">
+    <div>
+      <h2 id="download-title">{t.downloadTitle}</h2>
+      <p class="status" role="status" data-status
+        data-ready={t.status.ready} data-preview={t.status.preview}
+        data-missing={t.status.missing} data-offline={t.status.offline}
+      >{t.status.idle}</p>
+      <button class="retry" data-retry type="button" hidden>{t.retry}</button>
+      {platforms.map(({ title, icon, files }) => (
+        <div class="system" data-os hidden>
+          <h3><Icon name={icon} />{title}</h3>
+          <div class="actions">
+            {files.map(([kind, label]) => (
+              <a class="button gold" href={releases} data-file={kind} hidden>
+                <Icon name="download" size={17} />{label}
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div class="actions destinations">
+        <a data-builds class="button gold" href={builds}><Icon name="github" size={22} />{t.builds}</a>
+        <a class="inline-link" href={releases}>{t.allReleases}<Icon name="external" size={16} /></a>
+      </div>
+      <p class="account">{t.account}</p>
+    </div>
+    <div class="how">
+      <h3>{t.instructions}</h3>
+      <ol>
+        {t.steps.map(step => <li>{step}</li>)}
+      </ol>
+      <dl>
+        <div><dt>{t.forWindows}</dt><dd><code>selene-launcher-windows</code></dd></div>
+        <div><dt>{t.forLinux}</dt><dd><code>selene-launcher-linux</code></dd></div>
+      </dl>
+      <p>{t.note}</p>
+    </div>
+  </div>
+</section>

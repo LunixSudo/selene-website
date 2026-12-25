@@ -1,0 +1,33 @@
+---
+import { routes, translations, type Locale } from "../lib/i18n";
+import Brand from "./Brand.astro";
+import Icon from "./Icon.astro";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = translations[locale];
+const other = locale === "ru" ? "en" : "ru";
+const links = [
+  ["#features", t.features], ["#download", t.download],
+  ["#faq", t.faq], ["#community", t.community],
+] as const;
+---
+<header class="wrap top">
+  <Brand />
+  <button type="button" class="icon key" aria-expanded="false" aria-controls="sections" aria-label={t.menu} hidden>
+    <Icon name="menu" />
+    <Icon name="close" />
+  </button>
+  <nav aria-label={t.nav} id="sections">
+    {links.map(([href, label]) => <a href={href}>{label}</a>)}
+  </nav>
+  <a
+    data-language
+    class="lang"
+    href={`${routes[other]}?lang=${other}`}
+    lang={other}
+    hreflang={other}
+  ><Icon name="globe" size={17} />{t.lang}</a>
+</header>
+<script>
+  import "../client/header";
+</script>

@@ -1,0 +1,81 @@
+---
+import { getImage } from "astro:assets";
+import { translations, type Locale } from "../lib/i18n";
+import Icon from "./Icon.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = translations[locale];
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp");
+const slides = await Promise.all(Object.entries(t.screens).map(async ([id, [label, alt]]) => {
+  const file = files[`../assets/screens/${id}-${locale}.webp`];
+  if (!file) throw new Error(`Screenshot missing for ${id} (${locale})`);
+  const { default: full } = await file();
+  const image = await getImage({
+    src: full, widths: [464, 696, 928, 1160, 1566], width: 1160, format: "webp", quality: 92,
+  });
+  return { id, label, alt, full: full.src, src: image.src, srcset: image.srcSet.attribute };
+}));
+const first = slides[0]!;
+---
+<div class="gallery" role="group" aria-label={t.gallery} data-gallery>
+  <a class="screen" href={first.full} aria-label={`${t.enlarge} · ${first.label}`} data-enlarge={t.enlarge}>
+    <img
+      src={first.src}
+      srcset={first.srcset}
+      sizes="(max-width: 860px) 94vw, (min-width: 1410px) 710px, 52vw"
+      width="1160"
+      height="714"
+      fetchpriority="high"
+      alt={first.alt}
+    />
+    <span class="expand"><Icon name="expand" size={19} /></span>
+    <span class="image-error" role="status" hidden>{t.imageError}</span>
+  </a>
+  <div class="gallery-bar">
+    <button class="icon" type="button" aria-label={t.previous} data-shift="-1" hidden>
+      <Icon name="left" size={18} />
+    </button>
+    <div class="choices">
+      {slides.map(({ id, label, alt, src, srcset, full }, i) => (
+        <a
+          href={full}
+          data-slide={id}
+          data-alt={alt}
+          data-src={src}
+          data-srcset={srcset}
+          aria-current={i === 0 ? "true" : undefined}
+        >{label}</a>
+      ))}
+    </div>
+    <button class="icon" type="button" aria-label={t.next} data-shift="1" hidden>
+      <Icon name="right" size={18} />
+    </button>
+  </div>
+  <span class="sr-only" aria-live="polite" data-announce></span>
+  <dialog aria-labelledby="slide-title">
+    <div class="viewer">
+      <div class="viewer-top">
+        <strong id="slide-title">{first.label}</strong>
+        <a class="full" href={first.full} target="_blank" rel="noopener">{t.full}<Icon name="external" size={15} /></a>
+        <button class="icon" type="button" aria-label={t.close} data-close>
+          <Icon name="close" size={24} />
+        </button>
+      </div>
+      <div class="zoom"><span class="image-error" role="status" hidden>{t.imageError}</span></div>
+      <div class="viewer-controls">
+        <button class="icon" type="button" aria-label={t.previous} data-shift="-1">
+          <Icon name="left" />
+        </button>
+        <span aria-live="polite" data-position></span>
+        <button class="icon" type="button" aria-label={t.next} data-shift="1">
+          <Icon name="right" />
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import "../client/gallery";
+</script>

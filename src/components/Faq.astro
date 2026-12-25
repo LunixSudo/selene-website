@@ -1,0 +1,19 @@
+---
+import { translations, type Locale } from "../lib/i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = translations[locale];
+---
+<section class="layer faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap inner columns">
+    <h2 id="faq-title">{t.questions}</h2>
+    <div class="questions">
+      {t.answers.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

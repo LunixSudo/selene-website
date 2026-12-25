@@ -1,0 +1,19 @@
+<a class="brand" href="#top">
+  <img src="/assets/logo.svg" alt="" width="44" height="44" />
+  Selene
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    font: 680 1.65rem/1 var(--pixel);
+    text-decoration: none;
+  }
+  .brand img { margin-left: -5px; transition: transform .24s var(--ease); }
+  @media (hover: hover) {
+    .brand:hover img { transform: translateY(-2px) rotate(-8deg); }
+  }
+</style>

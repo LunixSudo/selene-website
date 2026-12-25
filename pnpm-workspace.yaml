@@ -1,0 +1,5 @@
+# SVGO 4.1 still requests the older selector stack. Drop these pins when
+# upstream accepts css-what >=8.1 and domutils >=4.1 without overrides.
+overrides:
+  "svgo@4.1.0>css-select": "7.0.0"
+  "svgo@4.1.0>css-what": "8.1.0"

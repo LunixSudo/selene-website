@@ -1,0 +1,39 @@
+---
+import { translations, type Locale } from "../lib/i18n";
+import { channels, source } from "../lib/links";
+import Brand from "./Brand.astro";
+import Icon from "./Icon.astro";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = translations[locale];
+const channelIds = Object.keys(channels) as (keyof typeof channels)[];
+---
+<footer>
+  <section class="layer community starry" id="community" aria-labelledby="community-title">
+    <div class="wrap inner">
+      <h2 id="community-title">{t.connect}</h2>
+      <p>{t.connectIntro}</p>
+      <div class="channels">
+        {channelIds.map(id => (
+          <a href={channels[id].url}><Icon name={id} size={23} />{channels[id].title}</a>
+        ))}
+      </div>
+    </div>
+    <div class="valley" aria-hidden="true"></div>
+  </section>
+  <div class="wrap inner foot">
+    <div class="links">
+      <Brand />
+      <a href={source}>GitHub</a>
+      <a href={`${source}/issues`}>{t.issues}</a>
+      <a href="https://boosty.to/lunixsudo">{t.support}</a>
+      <a class="icon" href="#top" aria-label={t.back}><Icon name="up" /></a>
+    </div>
+    <div class="fineprint">
+      <a href={`${source}/blob/main/PRIVACY${locale === "ru" ? ".ru" : ""}.md`}>{t.privacy}</a>
+      <a href={`${source}/blob/main/LICENSE`}>GPL-3.0</a>
+    </div>
+    <p lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+    <p>{t.legal}</p>
+  </div>
+</footer>

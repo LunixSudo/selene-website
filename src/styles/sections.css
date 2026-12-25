@@ -1,0 +1,197 @@
+.layer {
+  position: relative;
+  padding-block: clamp(68px, 6.9vw, 110px) clamp(92px, 8vw, 144px);
+  background: var(--layer);
+}
+.layer:not(.benefits)::before {
+  content: "";
+  position: absolute;
+  inset: -23px 0 auto;
+  height: 24px;
+  background: var(--layer);
+  mask: url("/assets/steps.svg") repeat-x bottom / 192px 24px;
+}
+.layer p, .layer ol { color: var(--muted); line-height: 1.65; }
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(40px, 6vw, 104px);
+}
+.benefits {
+  --layer: var(--rock);
+  padding-top: clamp(48px, 5vw, 94px);
+}
+.benefit-list {
+  margin-top: clamp(36px, 4vw, 68px);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 48px clamp(36px, 6vw, 104px);
+  list-style: none;
+}
+.benefit-list li {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 22px;
+}
+.benefit-list svg { width: 100%; height: auto; margin-top: -6px; }
+.benefit-list p { margin-top: 10px; font-size: 1.015rem; }
+
+.download { --layer: var(--deep); }
+.status { margin-block: 22px; max-width: 39ch; }
+.retry { color: var(--moon); text-decoration: underline; text-underline-offset: .22em; }
+.system { margin-top: 24px; }
+.system h3 { display: flex; align-items: center; gap: .6em; margin-bottom: 12px; font-size: 1.04rem; }
+.destinations { align-items: center; gap: 15px 26px; margin-block: 28px 20px; }
+.account { font-size: .94rem; max-width: 42ch; }
+.how {
+  border-inline-start: 1px solid var(--rule);
+  padding-inline-start: clamp(42px, 5vw, 70px);
+}
+.how h3 { margin-bottom: 18px; font-size: 1.27rem; }
+.how ol { padding-left: 1.28em; font-size: 1rem; }
+.how li { padding-left: .4em; }
+.how li::marker { color: var(--moon); font-weight: 720; }
+.how li + li { margin-top: .5em; }
+.how dl { display: grid; gap: .55em; margin-block: 24px; font-size: .95rem; }
+.how dl div { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 16px; }
+.how dt { min-width: 7rem; font-weight: 600; }
+.how code { padding: .2em .52em; background: #d3cbf112; color: var(--soft); border-radius: 4px; }
+.how p { font-size: .9rem; }
+.faq { --layer: var(--bedrock); }
+.questions { border-top: 1px solid var(--rule); }
+details { border-bottom: 1px solid var(--rule); }
+summary {
+  list-style: none;
+  padding: 22px 4px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 1.12rem;
+  font-weight: 610;
+  line-height: 1.36;
+  transition: color .17s;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  flex: 0 0 16px;
+  aspect-ratio: 1;
+  background: var(--moon);
+  clip-path: polygon(42% 0,58% 0,58% 42%,100% 42%,100% 58%,58% 58%,58% 100%,42% 100%,42% 58%,0 58%,0 42%,42% 42%);
+  transition: transform .24s var(--ease);
+}
+details[open] summary::after { transform: rotate(45deg); }
+summary:hover, details[open] summary { color: var(--moon); }
+details p { padding: 0 2rem 24px 0; font-size: 1rem; }
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size .3s var(--ease), opacity .22s, content-visibility .3s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+footer { background: #110f22; }
+.community {
+  --layer: #141632;
+  isolation: isolate;
+  padding-bottom: 0;
+  text-align: center;
+  overflow: clip;
+}
+.community.layer::before {
+  inset: 0;
+  height: auto;
+  background: url("/assets/stars.svg") center top repeat;
+  mask: linear-gradient(black 42%, transparent 78%);
+}
+.community p { margin: 18px auto 24px; max-width: 46ch; }
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+.channels a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .6em;
+  font-weight: 620;
+  text-decoration: none;
+  color: var(--soft);
+}
+.channels a:hover { color: var(--moon); }
+.valley {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 244;
+  background: url("/assets/valley-night.webp") center / 100% 100% no-repeat;
+  margin: clamp(-84px, -4vw, -24px) auto 0;
+  z-index: -1;
+  image-rendering: pixelated;
+  mask: linear-gradient(transparent, black 17%);
+}
+@media (scripting: enabled) {
+  .valley:not(.visible) { background-image: none; }
+}
+.foot { padding-block: 32px 48px; }
+.links, .fineprint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px clamp(22px, 2.5vw, 42px);
+  font-size: .98rem;
+}
+.links .brand { margin-right: auto; }
+.links > a:not(.brand), .fineprint a { text-decoration: none; color: var(--soft); }
+.links > a:not(.brand):hover, .fineprint a:hover { color: var(--moon); }
+.links .icon { border: 1px solid var(--rule); }
+.fineprint {
+  margin: 30px 0 15px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  font-size: .88rem;
+}
+.foot p { font-size: .78rem; color: #a9a2c6; }
+.foot p + p { margin-top: 5px; }
+
+@media (max-width: 860px) {
+  .columns { grid-template-columns: 1fr; gap: 40px; }
+  .benefit-list { gap: 36px; }
+  .benefit-list li { grid-template-columns: 42px 1fr; gap: 14px; }
+  .benefit-list svg { margin-top: -2px; }
+  .how { border: 0; padding: 28px 0 0; border-top: 1px solid var(--rule); }
+  .how ol { max-width: 55ch; }
+  .status, .account { max-width: 58ch; }
+  .links { font-size: .9rem; column-gap: 18px; }
+}
+@media (max-width: 690px) {
+  .benefit-list { grid-template-columns: 1fr; }
+  .benefit-list li { grid-template-columns: 52px 1fr; gap: 18px; }
+  .benefit-list svg { margin-top: -5px; }
+  .download .actions { justify-content: flex-start; }
+  .channels { gap: 4px 18px; }
+  .channels a { font-size: .925rem; gap: 7px; }
+  .channels svg { width: 19px; }
+  .valley { max-width: none; width: 155%; margin-top: -12px; }
+  .foot { padding-block: 20px 36px; }
+  .links { flex-direction: column; align-items: flex-start; position: relative; }
+  .links .brand { margin-bottom: 8px; }
+  .links .icon { position: absolute; top: 0; right: 0; }
+}
+@media (max-width: 420px) {
+  .benefit-list li { grid-template-columns: 38px 1fr; gap: 14px; }
+  .benefit-list svg { margin-top: -1px; }
+  .benefit-list h3 { font-size: 1.11rem; }
+  .benefit-list p { font-size: .96rem; }
+  .columns { gap: 32px; }
+  .channels { column-gap: 12px; }
+}

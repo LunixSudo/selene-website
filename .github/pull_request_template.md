@@ -2,6 +2,7 @@
 
 ## How it was checked
 
-- [ ] `pnpm lint` passes
-- [ ] Both languages show the change: `index.html` and `ru/index.html`
-- [ ] Looked at it on a phone-sized and a desktop-sized window
+- [ ] `pnpm verify` passes with the bundled Chromium Headless Shell
+- [ ] Checked `/` and `/ru/` on phone and desktop widths
+- [ ] Verified links and keyboard navigation in the changed sections
+- [ ] Refreshed share cards with `pnpm social` if the library screenshot, logo or landscape changed

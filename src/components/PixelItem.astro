@@ -1,0 +1,60 @@
+---
+import type { Translation } from "../lib/i18n";
+interface Props { item: keyof Translation["benefits"] }
+const { item } = Astro.props;
+---
+<svg viewBox="0 0 24 24" width="64" height="64" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+  {item === "pack" && <>
+    <path fill="#814454" d="M2 7h20v13H2z"/>
+    <path fill="#E58542" d="M2 7h19v4H2zm0 6h19v5H2z"/>
+    <path fill="#FFBB5C" d="M2 7h4V6h4V5h9v1h2v1h-2v1H2zm0 6h17v1H2z"/>
+    <path fill="#885254" d="M2 11h20v2H2zm5-5h2v14H7zm11 1h2v13h-2z"/>
+    <path fill="#514059" d="M2 12h20v1H2zm0 7h20v1H2zM13 10h4v6h-4z"/>
+    <path fill="#FFD360" d="M12 9h4v6h-4zM7 7h2v2H7zm11 0h2v2h-2z"/>
+    <path fill="#FFF2BA" d="M12 9h4v1h-4zm0 1h1v3h-1z"/>
+    <path fill="#8A4F5C" d="M14 11h1v2h-1z"/>
+  </>}
+  {item === "world" && <>
+    <path fill="#98605C" d="M2 10h20v3h-3v2h-3v4h-3v3h-3v-4H7v-2H4v-3H2z"/>
+    <path fill="#583F61" d="M2 13h5v2h3v3h3v-2h1v3h-1v3h-3v-4H7v-2H4v-2H2zm14 0h3v2h-3z"/>
+    <path fill="#CA8663" d="M10 15h2v1h-2zm4-3h2v2h-2zm-9 0h2v1H5z"/>
+    <path fill="#489F77" d="M1 9h22v3h-4v1h-3v-1H9v2H7v-2H1z"/>
+    <path fill="#ADE880" d="M1 9h22v2H1z"/>
+    <path fill="#316568" d="M5 8h1V6h1V4h1V2h2v2h1v3h1v2H5zm10 0h1V6h1V4h1v2h1v2h1v1h-5z"/>
+    <path fill="#78D799" d="M8 3h1v2H8v2H6V6h1V4h1zm9 2h1v2h-2V6h1z"/>
+    <path fill="#73CDFF" d="M3 10h3v8H5v3H4v-5H3z"/>
+    <path fill="#B2F6FB" d="M3 10h1v6H3z"/>
+  </>}
+  {item === "server" && <>
+    <path fill="#6465B6" d="M3 5h2V3h14v2h2v16H3z"/>
+    <path fill="#ACA5FF" d="M3 5h16v16H3z"/>
+    <path fill="#DEDCFF" d="M3 5h16v1H3v4h2v1H3v4h2v1H3v4H2V6h1z"/>
+    {[6,11,16].map(y => <g transform={`translate(4 ${y})`}>
+      <path fill="#353564" d="M0 0h14v4H0z"/>
+      <path fill="#6EF3C3" d="M1 1h2v2H1z"/>
+      <path fill="#65659E" d="M5 1h7v1H5z"/>
+    </g>)}
+    <path fill="#FDDC84" d="M17 1h2v2h2v2h-2v2h-2V5h-2V3h2z"/>
+  </>}
+  {item === "spark" && <>
+    <path fill="#E79143" d="M10 3h2v2h-2v7h2v2h3v1h6v2h-2v2h-2v1h-3v1H8v-1H6v-2H4v-3H3v-5h1V8h1V6h2V4h3z"/>
+    <path fill="#FFDE74" d="M9 3h3v1h-2v2H9v6h1v2h2v1h3v1h5v1h-3v2H8v-1H6v-2H5v-2H4v-4h1V7h2V5h2z"/>
+    <path fill="#FFF4BE" d="M8 5h2v1H8v2H7v2H6v3H5V9h1V7h1V6h1zM17 2h1v2h2v1h-2v2h-1V5h-2V4h2zM14 9h1v1h1v1h-1v1h-1v-1h-1v-1h1z"/>
+    <path fill="#F6AA6C" d="M21 7h1v1h1v1h-1v1h-1V9h-1V8h1zM3 4h1v1H3z"/>
+  </>}
+  {item === "skin" && <>
+    <path fill="#3869B8" d="M7 3h10v2h3v2h2v9h-5v5H7v-5H2V7h2V5h3z"/>
+    <path fill="#40B8D1" d="M7 4h10v2h2v2h1v6h-3V9h-1v10H8V9H7v5H3V7h2V6h2z"/>
+    <path fill="#9DF1F4" d="M7 4h2v2h2v2h2V6h2V4h2v3h-2v2h-2v1h-2V9H9V7H7zm-3 3h2v1H4v6H3V8h1zm5 3h1v3H9zm5 0h1v3h-1z"/>
+    <path fill="#473F80" d="M9 4h6v2h-2v2h-2V6H9z"/>
+    <path fill="#2395B7" d="M10 15h4v1h1v2H9v-2h1z"/>
+  </>}
+  {item === "compass" && <>
+    <path fill="#7D5B73" d="M9 2h6v1h3v2h2v3h2v8h-2v3h-3v2H7v-2H4v-3H2V8h2V5h2V3h3z"/>
+    <path fill="#FFE994" d="M8 2h8v1h2v2h2v3h1v7h-1v2h-2v2H6v-2H4v-2H3V8h1V5h2V3h2z"/>
+    <path fill="#42416D" d="M9 4h6v1h2v2h2v8h-2v2H7v-2H5V8h1V6h2V5h1z"/>
+    <path fill="#FA7265" d="M15 5h2v3h-1v2h-1v2h-2v1l-3-3h1V9h1V8h1V7h2z"/>
+    <path fill="#CBD9FF" d="M7 16h2v-1h2v-2h2v-2h-2v-1h-1v1H9v2H8v1H7zM11 5h2v1h-2zm6 6h1v1h-1zM6 9h1v2H6z"/>
+    <path fill="#FAFAFF" d="M11 10h2v2h-2z"/>
+  </>}
+</svg>

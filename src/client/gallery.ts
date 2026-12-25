@@ -1,151 +1,161 @@
-const gallery = document.querySelector<HTMLElement>("[data-gallery]")!;
-const choices = [...gallery.querySelectorAll<HTMLAnchorElement>("[data-slide]")];
-const thumbnail = gallery.querySelector<HTMLAnchorElement>(".screen")!;
-const previewSizes = thumbnail.querySelector("img")!.sizes;
-const dialog = gallery.querySelector("dialog")!;
-const zoom = dialog.querySelector<HTMLElement>(".zoom")!;
-const full = dialog.querySelector<HTMLAnchorElement>(".full")!;
-const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
-let current = 0;
+import { whenNear } from "./when-near";
 
-// Decode off-screen. A late response must never replace a more recent selection.
-const requests = new WeakMap<HTMLElement, HTMLImageElement>();
-function setFailure(target: HTMLElement, failed: boolean) {
-  target.querySelector<HTMLElement>(".image-error")!.hidden = !failed;
-  target.removeAttribute("aria-busy");
+const dialog = document.querySelector<HTMLDialogElement>("dialog.viewer")!;
+const zoom = dialog.querySelector<HTMLElement>(".zoom")!;
+const picture = dialog.querySelector<HTMLElement>(".picture")!;
+const magnifier = dialog.querySelector<HTMLButtonElement>("[data-zoom]")!;
+const full = dialog.querySelector<HTMLAnchorElement>(".full")!;
+const closeButton = dialog.querySelector<HTMLButtonElement>("[data-close]")!;
+const error = dialog.querySelector<HTMLElement>(".image-error")!;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let active: { link: HTMLAnchorElement; frame: HTMLElement; source: HTMLImageElement } | undefined;
+let closing = false;
+
+function preview(link: HTMLAnchorElement) {
+  const template = link.querySelector("template");
+  if (template) template.replaceWith(template.content);
+  return link.querySelector("img")!;
 }
 
-const first = thumbnail.querySelector("img")!;
-first.addEventListener("error", () => {
-  if (!requests.has(thumbnail)) setFailure(thumbnail, true);
-});
-if (first.complete && !first.naturalWidth) setFailure(thumbnail, true);
+// Measure the displayed rectangle before changing layout. An interrupted zoom
+// starts from its last drawn frame, including after scrolling or dragging.
+function move(from: DOMRect, duration: number, destination?: DOMRect) {
+  picture.getAnimations().forEach(animation => animation.cancel());
+  const box = picture.getBoundingClientRect();
+  if (still.matches || !from.width || !box.width) return;
+  const frames = [from, destination ?? box].map(rect => ({
+    transform: `translate(${rect.left - box.left}px, ${rect.top - box.top}px) scale(${rect.width / box.width})`,
+  }));
+  return picture.animate(frames, {
+    duration, easing: destination ? "cubic-bezier(.36,.04,.22,1)" : "cubic-bezier(.22,.74,.22,1)",
+    fill: destination ? "both" : "none",
+  }).finished.catch(() => {});
+}
 
-async function paint(target: HTMLElement, link: HTMLAnchorElement) {
-  const image = new Image(1160, 714);
-  image.alt = link.dataset.alt!;
-  requests.set(target, image);
-  target.setAttribute("aria-busy", "true");
-  if (target === thumbnail) {
-    image.sizes = previewSizes;
-    image.srcset = link.dataset.srcset!;
-    image.src = link.dataset.src!;
-  } else {
-    image.src = link.href;
+async function magnify(enabled: boolean, event?: MouseEvent) {
+  const from = picture.getBoundingClientRect();
+  dialog.classList.toggle("magnified", enabled);
+  zoom.classList.toggle("fitting", !enabled);
+  if (enabled) {
+    const x = event ? (event.clientX - from.left) / from.width : .5;
+    const y = event ? (event.clientY - from.top) / from.height : .5;
+    zoom.scrollLeft = (zoom.scrollWidth - zoom.clientWidth) * x;
+    zoom.scrollTop = (zoom.scrollHeight - zoom.clientHeight) * y;
   }
+  magnifier.title = enabled ? magnifier.dataset.fit! : magnifier.dataset.magnify!;
+  magnifier.setAttribute("aria-label", magnifier.title);
+  await move(from, enabled ? 290 : 205);
+  zoom.classList.remove("fitting");
+}
+
+// Keep the preview on screen until the full image has decoded. A response
+// from a closed viewer must never replace a different screenshot.
+async function loadOriginal() {
+  const session = active;
+  if (!session || closing) return;
+  error.hidden = true;
+  const image = new Image();
+  image.alt = session.source.alt;
+  image.src = session.link.href;
   try {
     await image.decode();
+    if (active === session && !closing) picture.replaceChildren(image);
   } catch {
-    if (requests.get(target) === image) setFailure(target, true);
-    return;
+    if (active === session && !closing) error.hidden = false;
   }
-  if (requests.get(target) !== image) return;
-  setFailure(target, false);
-  const previous = target.querySelector("img:last-of-type");
-  if (previous) previous.after(image);
-  else target.prepend(image);
-  if (previous && !prefersStill.matches) {
-    await image.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 205, easing: "ease-out",
-    }).finished.catch(() => {});
-  }
-  previous?.remove();
 }
 
-function showFull(link: HTMLAnchorElement) {
+function openViewer(link: HTMLAnchorElement) {
+  if (active) return;
+  const source = preview(link);
+  const frame = link.querySelector<HTMLElement>(".capture")!;
+  active = { link, frame, source };
+  const from = frame.getBoundingClientRect();
+  // Move the existing node, so even a cache-disabled browser paints the
+  // first frame synchronously without downloading the preview twice.
+  picture.replaceChildren(source);
   full.href = link.href;
-  dialog.querySelector("#slide-title")!.textContent = link.textContent;
-  dialog.querySelector("[data-position]")!.textContent = `${current + 1} / ${choices.length}`;
-  void paint(zoom, link);
-}
-
-function select(index: number) {
-  const next = (index + choices.length) % choices.length;
-  if (current === next && !gallery.querySelector(".image-error:not([hidden])")) return;
-  current = next;
-  const link = choices[current]!;
-  choices.forEach((item, i) => {
-    if (i === current) item.setAttribute("aria-current", "true");
-    else item.removeAttribute("aria-current");
-  });
-  const title = `${thumbnail.dataset.enlarge} · ${link.textContent}`;
-  thumbnail.href = link.href;
-  thumbnail.setAttribute("aria-label", title);
-  gallery.querySelector("[data-announce]")!.textContent = link.textContent;
-  void paint(thumbnail, link);
-  if (dialog.open) showFull(link);
-}
-
-function plainClick(event: MouseEvent) {
-  return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-}
-choices.forEach((link, index) => {
-  link.addEventListener("click", event => {
-    if (!plainClick(event)) return;
-    event.preventDefault();
-    select(index);
-  });
-});
-gallery.querySelectorAll<HTMLButtonElement>("[data-shift]").forEach(button => {
-  button.hidden = false;
-  button.addEventListener("click", () => select(current + Number(button.dataset.shift)));
-});
-gallery.classList.add("ready");
-
-thumbnail.addEventListener("click", event => {
-  if (!plainClick(event) || !dialog.showModal) return;
-  event.preventDefault();
-  const preview = thumbnail.querySelector<HTMLImageElement>("img:last-of-type");
-  if (preview?.naturalWidth && preview.alt === choices[current]!.dataset.alt) {
-    const placeholder = new Image();
-    placeholder.src = preview.currentSrc;
-    placeholder.alt = preview.alt;
-    zoom.prepend(placeholder);
-  }
-  showFull(choices[current]!);
+  dialog.querySelector("#picture-title")!.textContent = link.dataset.title!;
   dialog.classList.toggle("has-scrollbar", document.documentElement.clientWidth < window.innerWidth);
+  link.classList.add("viewing");
   dialog.showModal();
-  dialog.querySelector<HTMLButtonElement>("[data-close]")!.focus();
-});
-dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", event => {
-  if (event.target === dialog) dialog.close();
-});
-dialog.addEventListener("close", () => {
-  if (dialog.open) return;
-  requests.delete(zoom);
-  setFailure(zoom, false);
-  zoom.querySelectorAll("img").forEach(image => image.remove());
-});
+  closeButton.focus({ preventScroll: true });
+  void move(from, 350);
+  void loadOriginal();
+}
 
-gallery.addEventListener("keydown", event => {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-  switch (event.key) {
-    case "ArrowLeft": select(current - 1); break;
-    case "ArrowRight": select(current + 1); break;
-    case "Home": select(0); break;
-    case "End": select(choices.length - 1); break;
-    default: return;
-  }
-  event.preventDefault();
-  if (document.activeElement?.hasAttribute("data-slide")) choices[current]?.focus();
-});
+async function closeViewer() {
+  if (closing || !active) return;
+  closing = true;
+  error.hidden = true;
+  if (dialog.classList.contains("magnified")) await magnify(false);
+  dialog.classList.add("closing");
+  await move(picture.getBoundingClientRect(), 245, active.frame.getBoundingClientRect());
+  active.frame.prepend(active.source);
+  active.link.classList.remove("viewing");
+  active = undefined;
+  dialog.close();
+  picture.getAnimations().forEach(animation => animation.cancel());
+  picture.replaceChildren();
+  dialog.classList.remove("closing");
+  closing = false;
+}
 
-for (const area of [thumbnail, zoom]) {
-  let start: Touch | undefined;
-  area.addEventListener("touchstart", event => {
-    start = event.touches.length === 1 ? event.touches[0] : undefined;
-  }, { passive: true });
-  area.addEventListener("touchcancel", () => { start = undefined; });
-  area.addEventListener("touchend", event => {
-    const end = event.changedTouches[0];
-    if (!start || !end || end.identifier !== start.identifier) return;
-    const dx = end.clientX - start.clientX;
-    const dy = end.clientY - start.clientY;
-    if (Math.abs(dx) > Math.max(45, 1.65 * Math.abs(dy))) {
-      if (event.cancelable) event.preventDefault();
-      select(current + (dx < 0 ? 1 : -1));
-    }
-    start = undefined;
+for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-screen]")) {
+  if (link.querySelector("template")) whenNear(link, () => preview(link));
+  if (typeof dialog.showModal !== "function") continue;
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    openViewer(link);
   });
 }
+
+closeButton.addEventListener("click", closeViewer);
+dialog.querySelector("[data-reload]")!.addEventListener("click", loadOriginal);
+dialog.addEventListener("cancel", event => {
+  event.preventDefault();
+  void closeViewer();
+});
+dialog.addEventListener("click", event => {
+  if (event.target === dialog || event.target === zoom) void closeViewer();
+});
+dialog.addEventListener("keydown", event => {
+  if (!dialog.classList.contains("magnified") || !event.key.startsWith("Arrow")) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const x = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
+  const y = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+  zoom.scrollBy(x * 90, y * 90);
+});
+
+// Touch uses native momentum scrolling. Only mouse and pen need grab-to-pan.
+let start: { pointer: PointerEvent; left: number; top: number } | undefined;
+let dragged = false;
+picture.addEventListener("pointerdown", event => {
+  dragged = false;
+  if (event.pointerType === "touch" || event.button || !dialog.classList.contains("magnified")) return;
+  start = { pointer: event, left: zoom.scrollLeft, top: zoom.scrollTop };
+  picture.setPointerCapture(event.pointerId);
+});
+picture.addEventListener("pointermove", event => {
+  if (!start || event.pointerId !== start.pointer.pointerId) return;
+  const dx = event.clientX - start.pointer.clientX;
+  const dy = event.clientY - start.pointer.clientY;
+  if (!dragged && Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
+  dragged = true;
+  zoom.classList.add("dragging");
+  zoom.scrollLeft = start.left - dx;
+  zoom.scrollTop = start.top - dy;
+});
+picture.addEventListener("lostpointercapture", () => {
+  start = undefined;
+  zoom.classList.remove("dragging");
+});
+picture.addEventListener("click", event => {
+  if (!closing && !dragged) void magnify(!dialog.classList.contains("magnified"), event);
+});
+magnifier.addEventListener("click", () => {
+  if (!closing) void magnify(!dialog.classList.contains("magnified"));
+});

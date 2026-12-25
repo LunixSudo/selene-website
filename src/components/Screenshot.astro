@@ -1,0 +1,45 @@
+---
+import { getImage } from "astro:assets";
+import { translations, type Locale, type Translation } from "../lib/i18n";
+import Icon from "./Icon.astro";
+
+interface Props {
+  locale: Locale;
+  name: keyof Translation["screens"];
+}
+const { locale, name } = Astro.props;
+const t = translations[locale];
+const [label, alt] = t.screens[name];
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp");
+const file = files[`../assets/screens/${name}-${locale}.webp`];
+if (!file) throw new Error(`Screenshot missing for ${name} (${locale})`);
+const { default: full } = await file();
+const main = name === "library";
+const secondary = name === "themes";
+const preview = await getImage({
+  src: full, widths: main ? [464, 660, 928, 1160, 1566] : [288, 360, 390, 464, 696, 928, 1160],
+  width: 1160, format: "webp", quality: 92,
+});
+const sizes = main
+  ? "(max-width: 860px) min(82vw, 637px), min(47vw, 660px)"
+  : secondary
+    ? "(max-width: 860px) min(51vw, 378px), min(28vw, 390px)"
+    : "(max-width: 690px) min(90vw, 464px), min(29vw, 360px)";
+const image = {
+  src: preview.src, srcset: preview.srcSet.attribute, sizes, width: 1160, height: 714, alt,
+  fetchpriority: main ? "high" as const : "low" as const,
+};
+---
+<a class="screen" href={full.src} data-screen={name} data-title={label}
+  aria-label={`${t.enlarge} · ${label}`}>
+  <span class="capture">
+    {main || secondary ? <img {...image} /> : (
+      <>
+        <template><img {...image} /></template>
+        <noscript><img {...image} /></noscript>
+      </>
+    )}
+    <span class="expand"><Icon name="expand" size={18} /></span>
+  </span>
+  {!main && !secondary && <span class="caption">{label}</span>}
+</a>

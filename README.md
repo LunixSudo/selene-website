@@ -38,7 +38,10 @@ The browser tests use the production build on `127.0.0.1:4361` and mock the rele
   `public/sitemap.xml` aligned if the domain changes.
 - `src/assets/screens/` contains 2320 × 1428 WebP captures for both languages. Use a demo
   profile with no private data. Keep the instance names in English, the second group
-  collapsed, and the last row fully visible. Astro generates responsive previews.
+  collapsed, and the last row fully visible. The settings preview overlaps the lower
+  right of the library, so leave the bottom quarter there free of controls and labels.
+  Astro generates responsive previews. The three examples below the features load
+  near the viewport. Each preview links directly to the corresponding original.
   Run `pnpm social` after changing the library screenshots, logo or landscape to refresh the
   1200 × 630 share cards in `public/assets/`. The renderer works offline.
 - Onest and Pixelify Sans are bundled under the SIL Open Font License. License files

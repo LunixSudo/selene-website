@@ -95,7 +95,14 @@ for (const [lang, path] of Object.entries(routes)) {
       const filename = resource.pathname + (resource.pathname.endsWith("/") ? "index.html" : "");
       assert.ok(existsSync("dist" + filename), href);
     }
-    assert.equal(doc.querySelectorAll("[data-slide]").length, 5);
+    const screens = doc.querySelectorAll("[data-screen]");
+    assert.deepEqual(screens.map(screen => screen.getAttributeValue("data-screen")),
+      ["library", "themes", "worlds", "catalog", "console"]);
+    for (const screen of screens) {
+      const id = screen.getAttributeValue("data-screen");
+      assert.ok(screen.getAttributeValue("href").startsWith(`/_astro/${id}-${lang}.`));
+      assert.ok(screen.getAttributeValue("aria-label").includes(screen.getAttributeValue("data-title")));
+    }
     assert.ok(doc.querySelector('img[fetchpriority="high"]'));
     assert.ok(gzipSync(html).length < 24 * 1024, "keep compressed HTML below 24 KiB");
   });

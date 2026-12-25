@@ -1,6 +1,7 @@
 ---
 import { translations, type Locale } from "../lib/i18n";
 import PixelItem from "./PixelItem.astro";
+import Screenshot from "./Screenshot.astro";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = translations[locale];
@@ -20,5 +21,10 @@ const items = Object.keys(t.benefits) as (keyof typeof t.benefits)[];
         </li>
       ))}
     </ul>
+    <div class="examples">
+      <Screenshot locale={locale} name="worlds" />
+      <Screenshot locale={locale} name="catalog" />
+      <Screenshot locale={locale} name="console" />
+    </div>
   </div>
 </section>

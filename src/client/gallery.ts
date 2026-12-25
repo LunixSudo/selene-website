@@ -119,7 +119,7 @@ dialog.addEventListener("cancel", event => {
   void closeViewer();
 });
 dialog.addEventListener("click", event => {
-  if (event.target === dialog || event.target === zoom) void closeViewer();
+  if (event.target === dialog) void closeViewer();
 });
 dialog.addEventListener("keydown", event => {
   if (!dialog.classList.contains("magnified") || !event.key.startsWith("Arrow")) return;
@@ -130,16 +130,17 @@ dialog.addEventListener("keydown", event => {
   zoom.scrollBy(x * 90, y * 90);
 });
 
-// Touch uses native momentum scrolling. Only mouse and pen need grab-to-pan.
+// The image can still be moving into place when a drag starts. Capture on
+// the stationary viewport. Touch keeps its native momentum scrolling.
 let start: { pointer: PointerEvent; left: number; top: number } | undefined;
 let dragged = false;
-picture.addEventListener("pointerdown", event => {
+zoom.addEventListener("pointerdown", event => {
   dragged = false;
-  if (event.pointerType === "touch" || event.button || !dialog.classList.contains("magnified")) return;
+  if (closing || event.pointerType === "touch" || event.button || !dialog.classList.contains("magnified")) return;
   start = { pointer: event, left: zoom.scrollLeft, top: zoom.scrollTop };
-  picture.setPointerCapture(event.pointerId);
+  zoom.setPointerCapture(event.pointerId);
 });
-picture.addEventListener("pointermove", event => {
+zoom.addEventListener("pointermove", event => {
   if (!start || event.pointerId !== start.pointer.pointerId) return;
   const dx = event.clientX - start.pointer.clientX;
   const dy = event.clientY - start.pointer.clientY;
@@ -149,12 +150,15 @@ picture.addEventListener("pointermove", event => {
   zoom.scrollLeft = start.left - dx;
   zoom.scrollTop = start.top - dy;
 });
-picture.addEventListener("lostpointercapture", () => {
+zoom.addEventListener("lostpointercapture", () => {
   start = undefined;
   zoom.classList.remove("dragging");
 });
-picture.addEventListener("click", event => {
-  if (!closing && !dragged) void magnify(!dialog.classList.contains("magnified"), event);
+zoom.addEventListener("click", event => {
+  if (closing || dragged) return;
+  const magnified = dialog.classList.contains("magnified");
+  if (!magnified && event.target === zoom) void closeViewer();
+  else void magnify(!magnified, event);
 });
 magnifier.addEventListener("click", () => {
   if (!closing) void magnify(!dialog.classList.contains("magnified"));

@@ -158,12 +158,12 @@ html:has(.viewer[open].has-scrollbar) { scrollbar-gutter: stable; }
   cursor: zoom-in;
 }
 .picture img { pointer-events: none; }
-.magnified .zoom { overflow: auto; scrollbar-width: none; }
+.magnified .zoom { overflow: auto; scrollbar-width: none; cursor: grab; }
 .magnified .picture {
   width: max(125%, clamp(1160px, 200vw, 2320px));
-  cursor: grab;
+  cursor: inherit;
 }
-.zoom.dragging .picture { cursor: grabbing; }
+.zoom.dragging { cursor: grabbing; }
 .zoom.fitting { overflow: clip; }
 .image-error {
   position: absolute;

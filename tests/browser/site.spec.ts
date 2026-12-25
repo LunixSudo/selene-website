@@ -95,6 +95,40 @@ test("each screenshot opens directly, shows the right original and restores focu
   }
 });
 
+test("a drag that starts before the zoomed image reaches the pointer keeps the viewer open", async ({ page }) => {
+  await page.goto("/");
+  const dialog = page.getByRole("dialog");
+  // Hold the opening and zoom at their first frame, then let the image
+  // move under the pressed pointer. This must pan, not dismiss the viewer.
+  await page.evaluate(() => {
+    const picture = document.querySelector(".picture")!;
+    for (const selector of ["[data-screen=themes]", "[data-zoom]"]) {
+      document.querySelector<HTMLElement>(selector)!.click();
+      for (const animation of picture.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    }
+  });
+  const zoom = dialog.locator(".zoom");
+  const area = (await zoom.boundingBox())!;
+  const x = area.x + area.width / 2;
+  const y = area.y + area.height / 2;
+  const left = await zoom.evaluate(e => e.scrollLeft);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await dialog.locator(".picture").evaluate(e => e.getAnimations().forEach(a => a.finish()));
+  await page.mouse.move(x - 100, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(dialog).toHaveClass(/magnified/);
+  expect(await zoom.evaluate(e => e.scrollLeft)).toBeGreaterThan(left + 90);
+  await page.mouse.click(x, y);
+  await expect(dialog).not.toHaveClass(/magnified/);
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(10, y);
+  await expect(dialog).toBeHidden();
+});
+
 test("zoom, drag and close work in place, including during opening", async ({ page }) => {
   await page.goto("/");
   const link = page.locator("[data-screen=themes]");

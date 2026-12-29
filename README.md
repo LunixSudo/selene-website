@@ -25,7 +25,11 @@ pnpm verify
 pnpm preview
 ```
 
-`pnpm verify` checks Astro and TypeScript, builds the site, validates the generated HTML,
+`pnpm check` runs `astro sync` to generate the site types, then runs `tsc`.
+The `--runExternalCode` flag lets TypeScript load `@astrojs/ts-content-mapper`
+so it can check `.astro` templates and their browser scripts too.
+
+`pnpm verify` runs that check, builds the site, validates the generated HTML,
 runs the Node tests and checks both locales in Chromium with Playwright and axe.
 The browser tests use the production build on `127.0.0.1:4361` and mock the release API.
 
